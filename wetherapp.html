@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+    <title>Advanced Weather App</title>
+
+    <!-- Responsive -->
+    <meta name="viewport"
+    content="width=device-width, initial-scale=1.0">
+
+    <!-- Bootstrap -->
+    <link
+    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+    rel="stylesheet">
+
+    <style>
+
+        *{
+
+            margin:0;
+            padding:0;
+            box-sizing:border-box;
+
+        }
+
+        body{
+
+            min-height:100vh;
+            display:flex;
+            justify-content:center;
+            align-items:center;
+            background:linear-gradient(to right,#2193b0,#6dd5ed);
+            font-family:Arial;
+            padding:20px;
+
+        }
+
+        .weather-card{
+
+            width:100%;
+            max-width:420px;
+            background:white;
+            padding:30px;
+            border-radius:20px;
+            text-align:center;
+            box-shadow:0px 0px 20px rgba(0,0,0,0.2);
+
+        }
+
+        .weather-icon{
+
+            width:100px;
+
+        }
+
+        h1{
+
+            font-size:50px;
+
+        }
+
+        #time{
+
+            margin-top:15px;
+            font-size:18px;
+            font-weight:bold;
+
+        }
+
+        p{
+
+            font-size:18px;
+
+        }
+
+        .meaning{
+
+            color:#555;
+            font-size:16px;
+
+        }
+
+        @media(max-width:500px){
+
+            .weather-card{
+
+                padding:20px;
+
+            }
+
+            h1{
+
+                font-size:40px;
+
+            }
+
+            .weather-icon{
+
+                width:80px;
+
+            }
+
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<div class="weather-card">
+
+    <h2 class="mb-4">
+
+         Advanced Weather App
+
+    </h2>
+
+    <!-- Input -->
+    <input type="text"
+    id="city"
+    class="form-control mb-3"
+    placeholder="Enter City Name">
+
+    <!-- Button -->
+    <button class="btn btn-primary w-100"
+    onclick="getWeather()">
+
+        Check Weather
+
+    </button>
+
+    <!-- Time -->
+    <div id="time"></div>
+
+    <!-- Output -->
+    <div id="output"
+    class="mt-4"></div>
+
+</div>
+
+<script>
+
+// LIVE TIME FUNCTION
+function updateTime(){
+
+    let now =
+    new Date();
+
+    let time =
+    now.toLocaleTimeString();
+
+    let date =
+    now.toLocaleDateString();
+
+    let day =
+    now.toLocaleDateString(
+        'en-US',
+        {weekday:'long'}
+    );
+
+    document.getElementById("time")
+    .innerHTML = `
+
+     ${time} <br>
+     ${date} <br>
+     ${day}
+
+    `;
+
+}
+
+// Update Every Second
+setInterval(updateTime,1000);
+
+updateTime();
+
+
+// WEATHER FUNCTION
+async function getWeather(){
+
+    // Get City
+    let city =
+    document.getElementById("city").value;
+
+    // API KEY
+    let apiKey =
+    "3d91f4aa9ae0ea561f181c947637cc34";
+
+    // API URL
+    let url =
+    `https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=${apiKey}&units=metric`;
+
+    // Fetch Data
+    let response =
+    await fetch(url);
+
+    // Convert JSON
+    let data =
+    await response.json();
+
+    // Error
+    if(data.cod == "404"){
+
+        document.getElementById("output")
+        .innerHTML = `
+
+        <div class="alert alert-danger">
+
+             City Not Found
+
+        </div>
+
+        `;
+
+        return;
+
+    }
+
+    // Weather Data
+    let temp =
+    data.main.temp;
+
+    let climate =
+    data.weather[0].main;
+
+    let icon =
+    data.weather[0].icon;
+
+    let humidity =
+    data.main.humidity;
+
+    let wind =
+    data.wind.speed;
+
+    // Climate Meaning
+    let climateMeaning = "";
+
+    if(climate == "Clear"){
+
+        climateMeaning =
+        "Sunny Weather";
+
+    }
+
+    else if(climate == "Clouds"){
+
+        climateMeaning =
+        "Cloudy Sky";
+
+    }
+
+    else if(climate == "Rain"){
+
+        climateMeaning =
+        "Rainy Weather";
+
+    }
+
+    else if(climate == "Mist"){
+
+        climateMeaning =
+        "Foggy Climate";
+
+    }
+
+    else{
+
+        climateMeaning =
+        climate;
+
+    }
+
+    // Humidity Meaning
+    let humidityMeaning = "";
+
+    if(humidity < 40){
+
+        humidityMeaning =
+        "Dry Air";
+
+    }
+
+    else if(humidity < 70){
+
+        humidityMeaning =
+        "Normal Moisture";
+
+    }
+
+    else{
+
+        humidityMeaning =
+        "High Moisture In Air";
+
+    }
+
+    // Wind Meaning
+    let windMeaning = "";
+
+    if(wind < 2){
+
+        windMeaning =
+        "Very Slow Wind";
+
+    }
+
+    else if(wind < 10){
+
+        windMeaning =
+        "Normal Wind";
+
+    }
+
+    else{
+
+        windMeaning =
+        "Strong Wind";
+
+    }
+
+    // Output
+    document.getElementById("output")
+    .innerHTML = `
+
+    <div>
+
+        <!-- Weather Icon -->
+        <img
+        src="https://openweathermap.org/img/wn/${icon}@2x.png"
+        class="weather-icon">
+
+        <!-- City -->
+        <h2>
+
+            ${city.toUpperCase()}
+
+        </h2>
+
+        <!-- Temperature -->
+        <h1>
+
+            ${temp}°C
+
+        </h1>
+
+        <!-- Climate -->
+        <h4>
+
+            ${climate}
+
+        </h4>
+
+        <p class="meaning">
+
+            Meaning:
+            ${climateMeaning}
+
+        </p>
+
+        <hr>
+
+        <!-- Humidity -->
+        <p>
+
+             Humidity:
+            ${humidity}%
+
+        </p>
+
+        <p class="meaning">
+
+            Meaning:
+            ${humidityMeaning}
+
+        </p>
+
+        <!-- Wind -->
+        <p>
+
+             Wind Speed:
+            ${wind} km/h
+
+        </p>
+
+        <p class="meaning">
+
+            Meaning:
+            ${windMeaning}
+
+        </p>
+
+    </div>
+
+    `;
+
+}
+
+</script>
+
+</body>
+</html>
+
+  
